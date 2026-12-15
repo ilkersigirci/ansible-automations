@@ -21,12 +21,12 @@ install: ## Installs the development version of the package
 	$(MAKE) install-precommit
 
 install-precommit: ## Install pre-commit hooks
-	uv run pre-commit install
+	uv run prek install
 
 pre-commit-one: ## Run pre-commit with specific files
 	uv lock --locked
-	uv run pre-commit run --files ${PRECOMMIT_FILE_PATHS}
+	uv run prek run --files ${PRECOMMIT_FILE_PATHS}
 
 pre-commit: ## Run pre-commit for all package files
 	uv lock --locked
-	uv run pre-commit run --all-files
+	uv run prek run --all-files

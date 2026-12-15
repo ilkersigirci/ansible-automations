@@ -150,14 +150,33 @@ export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/rbw/ssh-agent-socket"
 
 ## Local Validation
 
-Run pre-commit for changed files:
+For quick feedback on one playbook or role, pass its path directly. Pass the
+role directory, not a file inside it: ansible-lint runs the
+`ansible-playbook --syntax-check` pass only for playbooks and roles, so a lone
+task file skips checks such as unknown-module detection.
 
 ```bash
-uv run pre-commit run --files README.md AGENTS.md docs/ARCHITECTURE.md docs/ANSIBLE_CHEATSHEET.md
+uv run ansible-lint playbooks/setup_debian.yml
+uv run ansible-lint roles/common
 ```
 
-Run all pre-commit hooks:
+Run `uv run ansible-lint` for the whole repository. The pre-commit hook
+(`scripts/ansible-lint-changed.sh`) lints only the playbooks, inventory files,
+and roles in the selection, and widens a file inside a role to its whole role.
+Changes to `.ansible-lint`, `ansible.cfg`, `collections/requirements.yaml`, or
+`uv.lock` run the full check. Lint uses local schemas and collections. After
+changing collection requirements, rerun the Galaxy install command under
+[Prerequisites](#prerequisites).
+
+Run the git hooks for changed files with prek, a faster drop-in replacement
+for pre-commit that reads the same `.pre-commit-config.yaml`:
 
 ```bash
-uv run pre-commit run --all-files
+uv run prek run --files README.md AGENTS.md docs/ARCHITECTURE.md docs/ANSIBLE_CHEATSHEET.md
+```
+
+Run all hooks:
+
+```bash
+uv run prek run --all-files
 ```

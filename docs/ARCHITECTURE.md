@@ -15,7 +15,8 @@ deployment. Its Ansible playbooks use this inventory and pinned toolchain on
 `coding`. See the [homeserver deployment runbook](https://github.com/ilkersigirci/homeserver-docker/blob/main/docs/RUNNING.md#deploy-from-coding).
 
 There is no long-running application here. `pyproject.toml` and `uv.lock` pin
-the automation toolchain: Ansible, Ansible linting, and pre-commit support.
+the automation toolchain: Ansible, Ansible linting, and prek (a faster
+pre-commit runner) for git hooks.
 
 ## Codemap
 
@@ -98,14 +99,16 @@ index to those docs.
 ## Cross-Cutting Concerns
 
 Tooling is driven through `uv`. Prefer `uv run ansible...`, `uv run
-ansible-playbook...`, and `uv run pre-commit...` so the pinned environment is
+ansible-playbook...`, and `uv run prek...` so the pinned environment is
 used consistently.
 
 SSH agent forwarding is part of normal operation because private git access can
 be needed from managed hosts.
 
 Validation happens through Ansible syntax checks, pre-commit hooks, and
-ansible-lint. For risky host changes, also use `--check`, `--diff`, and
+ansible-lint. The ansible-lint hook is a local hook that uses the uv
+environment and lints only the content a commit touches, because the control
+node is low-powered. For risky host changes, also use `--check`, `--diff`, and
 `--limit`.
 
 ## Where To Change Things

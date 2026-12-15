@@ -32,7 +32,15 @@ repos:
       # Update the uv lockfile
       - id: uv-lock
 
-  - repo: https://github.com/ansible/ansible-lint
-    rev: v26.1.1
+  # The upstream hook lints the whole repository on every commit and installs
+  # a second ansible-core. This one reuses the uv toolchain and lints only the
+  # touched roles, playbooks, and inventory files. require_serial keeps it to
+  # one ansible-lint process instead of one per CPU batch.
+  - repo: local
     hooks:
       - id: ansible-lint
+        name: ansible-lint
+        entry: uv run --frozen scripts/ansible-lint-changed.sh
+        language: unsupported
+        files: ^(playbooks|roles|inventory)/|^(\.ansible-lint|ansible\.cfg|collections/requirements\.yaml|uv\.lock)$
+        require_serial: true

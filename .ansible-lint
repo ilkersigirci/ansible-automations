@@ -1,0 +1,3 @@
+---
+# Use installed Galaxy collections and the schemas shipped with the linter.
+offline: true
