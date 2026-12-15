@@ -1,0 +1,65 @@
+---
+- name: Install the Neovim dotfiles and editor tools
+  hosts: all
+  become: "{{ (ansible_user | default(user_name)) != user_name }}"
+  become_user: "{{ user_name }}"
+  gather_subset: ["!all", "!min", "user"]
+
+  vars:
+    nvim_src: "{{ playbook_dir }}/../../../dotfiles/.config/nvim"
+    nvim_home: "{{ ansible_facts.user_dir }}"
+    nvim_dir: "{{ nvim_home }}/.config/nvim"
+    nvim_path: "{{ nvim_home }}/.local/bin:{{ nvim_home }}/.local/share/mise/shims:{{ nvim_home }}/go/bin:/usr/local/bin:/usr/bin:/bin"
+
+  tasks:
+    - name: Check the managed user's Neovim directory
+      ansible.builtin.stat:
+        path: "{{ nvim_dir }}"
+      register: nvim_config
+
+    - name: Verify the target user and preserve existing dotfiles links
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.user_id == user_name
+          - not nvim_config.stat.islnk | default(false) or nvim_config.stat.lnk_source == nvim_src | realpath
+        fail_msg: "Check the target user and {{ nvim_dir }} before deploying."
+
+    - name: Find missing editor tools, including those installed outside mise
+      ansible.builtin.shell: |
+        nvim --clean --headless +'lua if vim.fn.has("nvim-0.13") == 0 then vim.cmd.cquit() end' +qa >/dev/null 2>&1 || echo neovim@0.13.0
+        command -v tree-sitter >/dev/null || echo tree-sitter@0.27.3
+        command -v fzf >/dev/null || echo fzf@0.60.3
+        command -v fd >/dev/null || command -v fdfind >/dev/null || echo fd@10.2.0
+        command -v rg >/dev/null || echo rg@14.1.1
+        command -v lazygit >/dev/null || echo lazygit@0.68.0
+        command -v ty >/dev/null || echo ty@1.4.0
+        command -v ruff >/dev/null || echo ruff@0.17.7
+        command -v node >/dev/null || echo node@24.13.1
+        command -v yaml-language-server >/dev/null || echo npm:yaml-language-server@1.24.0
+        command -v vscode-json-language-server >/dev/null || echo npm:vscode-langservers-extracted@4.10.0
+        command -v docker-language-server >/dev/null || echo github:docker/docker-language-server@0.20.1
+      args:
+        chdir: "{{ nvim_home }}"
+      environment:
+        PATH: "{{ nvim_path }}"
+      register: nvim_missing
+      changed_when: false
+      check_mode: false
+
+    - name: Install missing editor tools with mise
+      ansible.builtin.command:
+        argv: "{{ ['mise', 'use', '--global', '--pin', '--yes'] + (['--dry-run'] if ansible_check_mode else []) + nvim_missing.stdout_lines }}"
+        chdir: "{{ nvim_home }}"
+      environment:
+        PATH: "{{ nvim_path }}"
+      when: nvim_missing.stdout_lines | length > 0
+      check_mode: false
+      changed_when: true
+
+    - name: Copy the Neovim configuration and pinned plugin lockfile
+      ansible.builtin.copy:
+        src: "{{ nvim_src }}/"
+        dest: "{{ nvim_dir }}/"
+        backup: true
+        mode: preserve
+      when: not nvim_config.stat.islnk | default(false)
