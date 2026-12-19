@@ -108,13 +108,24 @@ uv run ansible-playbook playbooks/camera_ntp.yml --limit '<time-server>'
 ```
 
 After [configuring the cameras](https://github.com/ilkersigirci/homeserver-docker/blob/main/docs/frigate/README.md#camera-time),
-run `sudo chronyc -n clients` on the server to verify requests from each camera.
+run `sudo chronyc -n clients` on the server to check for recent requests
+from each camera.
 
-After a power cut, a server without a battery-backed clock needs an upstream
-sync before it can serve time. A battery-backed clock can drift while offline.
-If it loses the date while unplugged, check the battery. If all cameras show
-the same wrong time, check `chronyc tracking` and look for a selected source
-(`^*`) in `chronyc sources`.
+#### Camera clock troubleshooting
+
+After a power cut, cameras automatically retry their local NTP server.
+A server with a battery-backed clock can resume serving time without
+internet. If it loses the date while unplugged, check the battery.
+Without a battery-backed clock, the server needs an upstream sync first.
+
+- **One camera disagrees with Frigate History.** Check the client list above
+  for a recent request from that camera. If none appears, verify its NTP
+  server address and the allow list. If the offset is a whole number of
+  hours, check the camera's time zone and daylight saving settings.
+- **All clocks agree but show the wrong time.** The server and cameras can
+  drift together while offline. Restore the server's access to its upstream
+  NTP sources. Look for `^*` in `chronyc sources` and confirm the correction
+  with `chronyc tracking`. The cameras need only LAN access.
 
 ### Application deployments
 
