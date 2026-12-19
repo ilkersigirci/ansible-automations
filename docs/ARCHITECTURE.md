@@ -42,8 +42,8 @@ reboots hosts when `/var/run/reboot-required` exists.
 [`playbooks/camera_ntp.yml`](../playbooks/camera_ntp.yml) applies the
 [`chrony` role](../roles/chrony/) to physical time servers. Each site's
 camera addresses and hardware clock capability belong in
-[`inventory/host_vars`](../inventory/host_vars/). The Dell target is the
-Proxmox host, since its Frigate LXC shares the host clock.
+[`inventory/host_vars`](../inventory/host_vars/). For LXC deployments,
+target the physical host because containers share its clock.
 
 `playbooks/font.yml` installs selected Nerd Fonts on `dev_devices`.
 

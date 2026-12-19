@@ -98,17 +98,23 @@ uv run ansible-playbook playbooks/font.yml
 
 ### Camera time
 
-Install Chrony or apply changes to the camera allow list on one site.
-Debian replaces its existing time daemon when installing Chrony.
+Enable the time server in [inventory](../inventory/hosts.yaml) and list its
+allowed camera addresses in [host variables](../inventory/host_vars/).
+Installing Chrony replaces Debian's existing time daemon. Use the server's
+inventory name and add `--check --diff` to preview changes.
 
 ```bash
-uv run ansible-playbook playbooks/camera_ntp.yml --limit rpi0
+uv run ansible-playbook playbooks/camera_ntp.yml --limit '<time-server>'
 ```
 
-For Dell, set the physical Proxmox host's SSH address and enable its entry in
-[inventory](../inventory/hosts.yaml) before targeting it. Review the existing
-drop-in with `--check --diff` first. Configure cameras to use the server's
-static LAN address, then verify their requests with `sudo chronyc -n clients`.
+After [configuring the cameras](https://github.com/ilkersigirci/homeserver-docker/blob/main/docs/frigate/README.md#camera-time),
+run `sudo chronyc -n clients` on the server to verify requests from each camera.
+
+After a power cut, a server without a battery-backed clock needs an upstream
+sync before it can serve time. A battery-backed clock can drift while offline.
+If it loses the date while unplugged, check the battery. If all cameras show
+the same wrong time, check `chronyc tracking` and look for a selected source
+(`^*`) in `chronyc sources`.
 
 ### Application deployments
 
