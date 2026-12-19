@@ -1,0 +1,10 @@
+---
+# Manage the existing Proxmox drop-in in place.
+chrony_drop_in: tiandy-cameras.conf
+chrony_has_rtc: true
+chrony_clients:
+  - 192.168.2.120
+  - 192.168.2.121
+  - 192.168.2.122
+  - 192.168.2.123
+  - 192.168.2.124

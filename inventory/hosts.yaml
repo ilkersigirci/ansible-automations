@@ -79,8 +79,17 @@ homeserver:
     #   local_static_ip: 100.64.0.94
     #   user_name: root
 
+camera_ntp:
+  hosts:
+    rpi0:
+    # Add the physical Proxmox host's SSH address before enabling this entry.
+    # dell_pve:
+    #   ansible_host:
+    #   ansible_user: root
+
 debian_family:
   children:
+    camera_ntp:
     # debian_vm:
     lxcs:
     oracle_ubuntu:

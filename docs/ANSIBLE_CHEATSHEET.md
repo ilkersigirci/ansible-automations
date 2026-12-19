@@ -96,6 +96,22 @@ Install Nerd Fonts on development devices:
 uv run ansible-playbook playbooks/font.yml
 ```
 
+### Camera time
+
+Install Chrony or apply changes to the camera allow list on one site.
+Debian replaces its existing time daemon when installing Chrony.
+
+```bash
+uv run ansible-playbook playbooks/camera_ntp.yml --limit rpi0
+```
+
+For Dell, set the physical Proxmox host's SSH address and enable its entry in
+[inventory](../inventory/hosts.yaml) before targeting it. Review the existing
+drop-in with `--check --diff` first. Configure cameras to use the server's
+static LAN address, then verify their requests with `sudo chronyc -n clients`.
+
+### Application deployments
+
 For application deployments, run `~/docker/ansible/run deploy.yml --limit titan`
 on the control node. See the [homeserver deployment runbook](https://github.com/ilkersigirci/homeserver-docker/blob/main/docs/RUNNING.md#deploy-from-coding).
 

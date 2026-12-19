@@ -1,0 +1,7 @@
+# {{ ansible_managed }}
+{% for client in chrony_clients %}
+allow {{ client }}
+{% endfor %}
+
+# Without a battery-backed clock, wait for an upstream sync before serving fallback time.
+local stratum 10{{ '' if chrony_has_rtc else ' activate 0.5' }}

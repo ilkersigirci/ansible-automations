@@ -39,6 +39,12 @@ setup to root. `inventory/host_vars` holds host-specific connection overrides.
 `playbooks/apt_update_reboot.yml` runs apt maintenance through `apt_update` and
 reboots hosts when `/var/run/reboot-required` exists.
 
+[`playbooks/camera_ntp.yml`](../playbooks/camera_ntp.yml) applies the
+[`chrony` role](../roles/chrony/) to physical time servers. Each site's
+camera addresses and hardware clock capability belong in
+[`inventory/host_vars`](../inventory/host_vars/). The Dell target is the
+Proxmox host, since its Frigate LXC shares the host clock.
+
 `playbooks/font.yml` installs selected Nerd Fonts on `dev_devices`.
 
 `playbooks/rbw.yml` is a local `rbw` demonstration and smoke test.

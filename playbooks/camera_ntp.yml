@@ -1,0 +1,7 @@
+---
+- name: Serve camera time on the local network
+  hosts: camera_ntp
+  become: true
+  gather_facts: false
+  roles:
+    - role: chrony

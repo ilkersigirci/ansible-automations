@@ -1,0 +1,5 @@
+---
+chrony_has_rtc: false
+chrony_clients:
+  - 192.168.2.120
+  - 192.168.2.121
